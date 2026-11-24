@@ -53,7 +53,7 @@ function FormularioInicioSesion() {
                 id="correo"
                 name="correo"
                 onChange={(event) => setCorreo(event.target.value)}
-                placeholder="nombre@alumnos.ubiobio.cl"
+                placeholder="Ingresa tu correo"
                 required
                 type="email"
                 value={correo}
