@@ -1,5 +1,6 @@
 import bcrypt from 'bcrypt';
 import prisma from '../config/prisma.js';
+import { esCorreoDeRol, mensajeCorreoDeRol } from '../utils/correo.js';
 import { registrarAuditoria } from './auditoria.service.js';
 
 const crearError = (mensaje, statusCode) => {
@@ -78,6 +79,13 @@ export const crearUsuario = async ({ nombre, rut, correo, contrasena, rol }, act
 export const actualizarUsuario = async (usuarioId, datos, actorId) => {
 	const existente = await prisma.usuario.findUnique({ where: { id: usuarioId } });
 	if (!existente) throw crearError('El usuario no existe.', 404);
+	if (datos.correo !== undefined || datos.rol !== undefined) {
+		const rolFinal = datos.rol ?? existente.rol;
+		const correoFinal = datos.correo ?? existente.correo;
+		if (!esCorreoDeRol(correoFinal, rolFinal)) {
+			throw crearError(mensajeCorreoDeRol(rolFinal), 400);
+		}
+	}
 	if (datos.activo === false && usuarioId === actorId) {
 		throw crearError('No puedes desactivar tu propia cuenta.', 400);
 	}
