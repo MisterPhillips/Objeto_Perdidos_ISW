@@ -467,6 +467,8 @@ function PaginaObjetos() {
       if (objetos.length === 1 && paginaActual > 1) {
         setPaginaActual((actual) => actual - 1)
       }
+      setCargando(true)
+      setIntentos((actuales) => actuales + 1)
       setAviso('Objeto eliminado.')
     } catch (requestError) {
       setErrorAccion(requestError.message || 'No se pudo eliminar el objeto.')
