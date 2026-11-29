@@ -81,7 +81,7 @@ function PaginaBitacoraRetiros() {
       }).finally(() => {
         if (vigente) setCargando(false)
       })
-    }, 300)
+    }, 350)
 
     return () => {
       vigente = false
