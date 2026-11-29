@@ -177,16 +177,39 @@ function PaginaBitacoraRetiros() {
                 <ImagenRetiro retiro={retiroSeleccionado} />
                 <div>
                   <strong className="block text-sm text-[#193449]">{retiroSeleccionado.objeto.descripcion}</strong>
-                  <span className="text-xs text-[#536d7c]">ID: {retiroSeleccionado.objetoId} · {retiroSeleccionado.objeto.puntoRetiro.nombre}</span>
+                  <span className="text-xs text-[#536d7c]">Identificador del objeto: {retiroSeleccionado.objetoId}</span>
                 </div>
               </div>
-              <p className="mb-1 mt-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#658090]">Retirado por</p>
-              <p className="m-0 text-sm font-semibold text-[#193449]">{retiroSeleccionado.nombreRetirante}</p>
-              <p className="m-0 mt-1 text-xs text-[#536d7c]">{retiroSeleccionado.rutRetirante}</p>
-              <p className="m-0 text-xs text-[#536d7c]">{retiroSeleccionado.correoRetirante}</p>
-              <p className="mb-1 mt-5 text-[10px] font-bold uppercase tracking-[.12em] text-[#658090]">Registro</p>
-              <p className="m-0 text-xs text-[#536d7c]">{formatoFecha.format(new Date(retiroSeleccionado.fechaRetiro))}</p>
-              <p className="m-0 mt-1 text-xs text-[#536d7c]">Entregado por {retiroSeleccionado.funcionario.nombre}</p>
+              <dl className="mb-0 mt-5 grid gap-3 text-xs">
+                <div>
+                  <dt className="font-semibold text-[#658090]">Punto de retiro</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.objeto.puntoRetiro.nombre}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#658090]">Facultad</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.objeto.puntoRetiro.facultad}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#658090]">Nombre del retirante</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.nombreRetirante}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#658090]">RUT del retirante</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.rutRetirante}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#658090]">Correo electrónico del retirante</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.correoRetirante}</dd>
+                </div>
+                <div className="border-t border-[#edf1f3] pt-3">
+                  <dt className="font-semibold text-[#658090]">Fecha y hora de entrega</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{formatoFecha.format(new Date(retiroSeleccionado.fechaRetiro))}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-[#658090]">Funcionario responsable</dt>
+                  <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.funcionario.nombre}</dd>
+                </div>
+              </dl>
               <p className="mt-4 flex items-center gap-2 border-t border-[#edf1f3] pt-3 text-xs text-[#24744e]"><CalendarDays size={14} /> Registro histórico permanente</p>
             </>
           ) : <p className="mt-5 text-sm text-[#81929f]">Selecciona una entrega para ver su detalle.</p>}
