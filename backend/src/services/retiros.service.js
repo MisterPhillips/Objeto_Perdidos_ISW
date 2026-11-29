@@ -101,7 +101,7 @@ export const listarRetiros = async ({
         { correoRetirante: { contains: termino, mode: 'insensitive' } },
         { objeto: { descripcion: { contains: termino, mode: 'insensitive' } } },
         { funcionario: { nombre: { contains: termino, mode: 'insensitive' } } },
-        ...(Number.isInteger(numeroBusqueda) && numeroBusqueda > 0
+        ...(Number.isSafeInteger(numeroBusqueda) && numeroBusqueda > 0
           ? [{ objetoId: numeroBusqueda }]
           : []),
       ],
