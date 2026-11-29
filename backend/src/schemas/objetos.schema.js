@@ -31,7 +31,10 @@ export const crearObjetoSchema = z.strictObject({
 });
 
 export const crearDocumentoSchema = z.strictObject({
-  nombrePropietario: textoObligatorio('nombrePropietario', 100),
+  nombrePropietario: textoObligatorio('nombrePropietario', 100)
+    .refine((nombre) => !/[0-9]/.test(nombre),{
+      error: 'El nombre del propietario no puede contener números'
+    }),
   rutPropietario: z.preprocess(
     (valor) => typeof valor === 'string' && !valor.trim() ? undefined : valor,
       z.string().trim().max(20).refine(rutChilenoValido, {
@@ -43,7 +46,10 @@ export const crearDocumentoSchema = z.strictObject({
 });
 
 export const actualizarDocumentoSchema = z.strictObject({
-  nombrePropietario: textoObligatorio('nombrePropietario', 100),
+  nombrePropietario: textoObligatorio('nombrePropietario', 100)
+    .refine((nombre) => !/[0-9]/.test(nombre),{
+      error: 'El nombre del propietario no puede contener números'
+    }),
   rutPropietario: z.preprocess(
     (valor) => typeof valor === 'string' && !valor.trim() ? null : valor,
     z.string().trim().max(20).refine(rutChilenoValido, {

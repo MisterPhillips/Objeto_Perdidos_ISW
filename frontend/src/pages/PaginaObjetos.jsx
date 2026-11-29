@@ -7,6 +7,7 @@ import { formatearRut } from '../utils/rut.js'
 
 const formatoFecha = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium' })
 const campoClase = 'h-10 rounded border border-[#cbd8df] bg-white px-3 text-sm font-normal outline-none focus:border-[#1781a8]'
+const objetosPorPagina = 12
 const obtenerIdObjeto = (id) => {
   const valor = Number(id)
   return Number.isSafeInteger(valor) && valor > 0 ? valor : null
@@ -167,7 +168,7 @@ function PaginaObjetos() {
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('')
   const [puntoRetiroSeleccionado, setPuntoRetiroSeleccionado] = useState('')
   const [antiguedadSeleccionada, setAntiguedadSeleccionada] = useState('')
-  const [limiteResultados, setLimiteResultados] = useState(12)
+  const [paginaActual, setPaginaActual] = useState(1)
   const [totalObjetos, setTotalObjetos] = useState(0)
 
    // Constantes para validar si se puede registrar un objeto o documento
@@ -247,9 +248,6 @@ function PaginaObjetos() {
     const termino = busqueda.trim()
 
     if (termino.length === 1) {
-      setObjetos([])
-      setTotalObjetos(0)
-      setCargando(false)
       return () => {
         vigente = false
       }
@@ -261,7 +259,8 @@ function PaginaObjetos() {
 
       try {
         const parametros = new URLSearchParams({
-          limite: String(limiteResultados),
+          limite: String(objetosPorPagina),
+          pagina: String(paginaActual),
         })
 
         if (termino.length >= 2) parametros.set('busqueda', termino)
@@ -294,7 +293,7 @@ function PaginaObjetos() {
     antiguedadSeleccionada,
     busqueda,
     categoriaSeleccionada,
-    limiteResultados,
+    paginaActual,
     puntoRetiroSeleccionado,
     intentos,
   ])
@@ -389,6 +388,7 @@ function PaginaObjetos() {
         setAviso('Objeto actualizado.')
       } else {
         setAviso('Objeto registrado y disponible en el catálogo.')
+        setPaginaActual(1)
         setIntentos((actuales) => actuales + 1)
       }
     } catch (requestError) {
@@ -446,6 +446,7 @@ function PaginaObjetos() {
             || 'no se pudo confirmar el envío del correo.'
           setAviso(`Documento registrado, pero ${motivo}`)
         }
+        setPaginaActual(1)
         setIntentos((actuales) => actuales + 1)
       }
     } catch (requestError) {
@@ -462,6 +463,10 @@ function PaginaObjetos() {
     try {
       await apiRequest(`/objeto/${objeto.id}`, { method: 'DELETE' })
       setObjetos((actuales) => actuales.filter((actual) => actual.id !== objeto.id))
+      setTotalObjetos((actuales) => Math.max(actuales - 1, 0))
+      if (objetos.length === 1 && paginaActual > 1) {
+        setPaginaActual((actual) => actual - 1)
+      }
       setAviso('Objeto eliminado.')
     } catch (requestError) {
       setErrorAccion(requestError.message || 'No se pudo eliminar el objeto.')
@@ -512,8 +517,14 @@ function PaginaObjetos() {
               placeholder="Descripción, categoría o lugar"
               value={busqueda}
               onChange={(event) => {
-                setBusqueda(event.target.value)
-                setLimiteResultados(12)
+                const valor = event.target.value
+                setBusqueda(valor)
+                setPaginaActual(1)
+                if (valor.trim().length === 1) {
+                  setObjetos([])
+                  setTotalObjetos(0)
+                  setCargando(false)
+                }
               }}
             />
           </label>
@@ -525,7 +536,7 @@ function PaginaObjetos() {
               value={categoriaSeleccionada}
               onChange={(event) => {
                 setCategoriaSeleccionada(event.target.value)
-                setLimiteResultados(12)
+                setPaginaActual(1)
               }}
             >
               <option value="">Todas las categorías</option>
@@ -544,7 +555,7 @@ function PaginaObjetos() {
               value={puntoRetiroSeleccionado}
               onChange={(event) => {
                 setPuntoRetiroSeleccionado(event.target.value)
-                setLimiteResultados(12)
+                setPaginaActual(1)
               }}
             >
               <option value="">Todos los lugares</option>
@@ -563,7 +574,7 @@ function PaginaObjetos() {
               value={antiguedadSeleccionada}
               onChange={(event) => {
                 setAntiguedadSeleccionada(event.target.value)
-                setLimiteResultados(12)
+                setPaginaActual(1)
               }}
             >
               <option value="">Cualquier fecha</option>
@@ -580,7 +591,7 @@ function PaginaObjetos() {
               setCategoriaSeleccionada('')
               setPuntoRetiroSeleccionado('')
               setAntiguedadSeleccionada('')
-              setLimiteResultados(12)
+              setPaginaActual(1)
             }}
             type="button"
           >
@@ -657,6 +668,35 @@ function PaginaObjetos() {
             </article>
           ))}
         </div>
+      )}
+
+      {/* Botones de cambio de pagina*/}
+      {!cargando && !error && totalObjetos > 0 && (
+        <nav aria-label="Paginación del catálogo" className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="m-0 text-sm text-[#687f8d]">
+            Página {paginaActual} de {Math.ceil(totalObjetos / objetosPorPagina)}
+            {' · '}
+            {totalObjetos} {totalObjetos === 1 ? 'objeto' : 'objetos'}
+          </p>
+          <div className="flex gap-2">
+            <button
+              className="min-h-9 rounded border border-[#cbd8df] bg-white px-3 text-sm font-semibold text-[#31566a] hover:bg-[#f3f8fa] disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={paginaActual <= 1 || cargando}
+              onClick={() => setPaginaActual((actual) => actual - 1)}
+              type="button"
+            >
+              Anterior
+            </button>
+            <button
+              className="min-h-9 rounded border border-[#cbd8df] bg-white px-3 text-sm font-semibold text-[#31566a] hover:bg-[#f3f8fa] disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={paginaActual >= Math.ceil(totalObjetos / objetosPorPagina) || cargando}
+              onClick={() => setPaginaActual((actual) => actual + 1)}
+              type="button"
+            >
+              Siguiente
+            </button>
+          </div>
+        </nav>
       )}
 
       {modalAbierto && (
@@ -778,6 +818,8 @@ function PaginaObjetos() {
                   autoComplete="name"
                   className={campoClase}
                   maxLength="100"
+                  pattern="[^0-9]*"
+                  title="El nombre no puede contener números."
                   onChange={(event) => setFormularioDocumento({ ...formularioDocumento, nombrePropietario: event.target.value })}
                   required
                   value={formularioDocumento.nombrePropietario}
