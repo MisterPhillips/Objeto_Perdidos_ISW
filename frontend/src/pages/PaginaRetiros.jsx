@@ -158,7 +158,7 @@ function PaginaRetiros() {
     setError('')
     setAviso('')
     try {
-      await apiRequest('/retiros', {
+      const respuesta = await apiRequest('/retiros', {
         method: 'POST',
         body: JSON.stringify({
           objetoId: objetoSeleccionado.id,
@@ -176,7 +176,11 @@ function PaginaRetiros() {
       setRutRetirante('')
       setRetirante(null)
       setIdentidadVerificada(false)
-      setAviso('Entrega registrada correctamente. El objeto quedó marcado como entregado.')
+      setAviso(
+        respuesta.correo?.enviado
+          ? 'Entrega registrada correctamente y comprobante enviado por correo.'
+          : 'Entrega registrada correctamente, pero no se pudo enviar el correo de confirmación.',
+      )
     } catch (requestError) {
       setError(requestError.message || 'No se pudo registrar la entrega.')
     } finally {

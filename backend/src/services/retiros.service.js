@@ -12,6 +12,7 @@ const incluirRetiro = {
       id: true,
       descripcion: true,
       imagen: true,
+      createdAt: true,
       categoria: { select: { nombre: true } },
       puntoRetiro: { select: { nombre: true, facultad: true } },
     },

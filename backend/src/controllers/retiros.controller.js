@@ -5,6 +5,7 @@ import {
   registrarRetiro as registrarRetiroService,
 } from '../services/retiros.service.js';
 import { buscarRetiranteSchema, listarRetirosSchema } from '../schemas/retiros.schema.js';
+import { notificarEntregaRegistrada } from '../services/notificaciones.service.js';
 
 const responderError = (res, error) => res.status(error.statusCode || 500).json({
   error: error.message || 'Error interno del servidor.',
@@ -39,9 +40,18 @@ export const registrarRetiro = async (req, res) => {
       funcionarioId: req.user.id,
     });
 
+    let correo;
+    try {
+      correo = await notificarEntregaRegistrada(retiro);
+    } catch (error) {
+      console.error('No se pudo enviar el comprobante de entrega.', error.message);
+      correo = { enviado: false, motivo: 'error_envio' };
+    }
+
     return res.status(201).json({
       message: 'Entrega registrada exitosamente.',
       retiro,
+      correo,
     });
   } catch (error) {
     return responderError(res, error);
