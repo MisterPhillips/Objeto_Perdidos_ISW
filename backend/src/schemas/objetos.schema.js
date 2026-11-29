@@ -24,7 +24,10 @@ export const crearObjetoSchema = z.strictObject({
   descripcion: z.string({ error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
     .trim()
     .min(1, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
-    .max(150, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' }),
+    .max(150, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
+    .refine((descripcion) => /\p{L}/u.test(descripcion),{
+    error: "La descripción no puede contener solo numeros o caracteres especiales."
+  }),
   categoriaId: identificador('El identificador de categoría no es válido.'),
   puntoRetiroId: identificador('El identificador del punto de retiro no es válido.'),
   objetoPrivado: booleanoFormulario.optional().default(false),
@@ -46,7 +49,7 @@ export const crearDocumentoSchema = z.strictObject({
     ),
   descripcion: z.string().trim().min(1).max(150)
   .refine((descripcion) => /\p{L}/u.test(descripcion),{
-    error: "La descripcion no puede contener solo numeros o caracteres especiales."
+    error: "La descripción no puede contener solo numeros o caracteres especiales."
   }),
   puntoRetiroId: identificador('El identificador del punto de retiro no es válido.'),
 });
@@ -70,7 +73,7 @@ export const actualizarDocumentoSchema = z.strictObject({
     .min(1, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
     .max(150, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
     .refine((descripcion) => /\p{L}/u.test(descripcion),{
-    error: "La descripcion no puede contener solo numeros o caracteres especiales."
+    error: "La descripción no puede contener solo numeros o caracteres especiales."
     }),
   puntoRetiroId: identificador('El identificador del punto de retiro no es válido.'),
 });
@@ -84,7 +87,10 @@ export const actualizarObjetoSchema = z.strictObject({
     .trim()
     .min(1, { error: 'La descripción debe contener entre 1 y 150 caracteres.' })
     .max(150, { error: 'La descripción debe contener entre 1 y 150 caracteres.' })
-    .optional(),
+    .optional()
+    .refine((descripcion) => /\p{L}/u.test(descripcion),{
+    error: "La descripción no puede contener solo numeros o caracteres especiales."
+  }),
   categoriaId: identificador('El campo categoriaId no es válido.').optional(),
   puntoRetiroId: identificador('El campo puntoRetiroId no es válido.').optional(),
   objetoPrivado: booleanoFormulario.optional(),
