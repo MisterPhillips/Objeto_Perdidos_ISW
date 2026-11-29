@@ -32,8 +32,11 @@ export const crearObjetoSchema = z.strictObject({
 
 export const crearDocumentoSchema = z.strictObject({
   nombrePropietario: textoObligatorio('nombrePropietario', 100)
+    .refine((nombre) => /\p{L}/u.test(nombre),{
+      error: "El nombre del propietario no puede contener solo numeros o caracteres especiales."
+    })
     .refine((nombre) => !/[0-9]/.test(nombre),{
-      error: 'El nombre del propietario no puede contener números'
+        error: "El nombre del propietario no puede tener numeros."
     }),
   rutPropietario: z.preprocess(
     (valor) => typeof valor === 'string' && !valor.trim() ? undefined : valor,
@@ -41,14 +44,20 @@ export const crearDocumentoSchema = z.strictObject({
           error: 'Ingresa un RUT válido, por ejemplo 12.345.678-5.',
         }).transform(normalizarRutChileno).optional(),
     ),
-  descripcion: z.string().trim().min(1).max(150),
+  descripcion: z.string().trim().min(1).max(150)
+  .refine((descripcion) => /\p{L}/u.test(descripcion),{
+    error: "La descripcion no puede contener solo numeros o caracteres especiales."
+  }),
   puntoRetiroId: identificador('El identificador del punto de retiro no es válido.'),
 });
 
 export const actualizarDocumentoSchema = z.strictObject({
   nombrePropietario: textoObligatorio('nombrePropietario', 100)
+    .refine((nombre) => /\p{L}/u.test(nombre),{
+      error: "El nombre del propietario no puede contener solo numeros o caracteres especiales."
+    })
     .refine((nombre) => !/[0-9]/.test(nombre),{
-      error: 'El nombre del propietario no puede contener números'
+      error: "El nombre del propietario no puede tener numeros."
     }),
   rutPropietario: z.preprocess(
     (valor) => typeof valor === 'string' && !valor.trim() ? null : valor,
@@ -59,7 +68,10 @@ export const actualizarDocumentoSchema = z.strictObject({
   descripcion: z.string({ error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
     .trim()
     .min(1, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
-    .max(150, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' }),
+    .max(150, { error: 'La descripción es obligatoria y no puede superar los 150 caracteres.' })
+    .refine((descripcion) => /\p{L}/u.test(descripcion),{
+    error: "La descripcion no puede contener solo numeros o caracteres especiales."
+    }),
   puntoRetiroId: identificador('El identificador del punto de retiro no es válido.'),
 });
 
