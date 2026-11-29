@@ -2,6 +2,7 @@ import {
   buscarRetirante as buscarRetiranteService,
   listarFuncionariosConRetiros as listarFuncionariosConRetirosService,
   listarRetiros as listarRetirosService,
+  obtenerRetiroPorId as obtenerRetiroPorIdService,
   registrarRetiro as registrarRetiroService,
 } from '../services/retiros.service.js';
 import { buscarRetiranteSchema, listarRetirosSchema } from '../schemas/retiros.schema.js';
@@ -81,5 +82,20 @@ export const listarFuncionariosConRetiros = async (_req, res) => {
     return res.status(200).json({ funcionarios });
   } catch (error) {
     return responderError(res, error);
+  }
+};
+
+export const reenviarComprobanteRetiro = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'El identificador de la entrega no es válido.' });
+    }
+    const correo = await notificarEntregaRegistrada(await obtenerRetiroPorIdService(id));
+    if (!correo.enviado) return res.status(503).json({ error: 'No se pudo reenviar el comprobante de entrega.', correo });
+    return res.status(200).json({ message: 'Comprobante de entrega reenviado exitosamente.', correo });
+  } catch (error) {
+    console.error('No se pudo reenviar el comprobante de entrega.', error.message);
+    return responderError(res, error.statusCode ? error : { statusCode: 502, message: 'No se pudo reenviar el comprobante de entrega.' });
   }
 };
