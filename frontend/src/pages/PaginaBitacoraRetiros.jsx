@@ -119,9 +119,6 @@ function PaginaBitacoraRetiros() {
               <option value="">Funcionario: Todos</option>
               {funcionarios.map((funcionario) => <option key={funcionario.id} value={funcionario.id}>{funcionario.nombre}</option>)}
             </select>
-            <select aria-label="Filtrar por estado" className="h-9 rounded border border-[#cbd8df] bg-white px-2 text-xs text-[#31566a]" defaultValue="ENTREGADA">
-              <option value="ENTREGADA">Estado: Entregadas</option>
-            </select>
           </div>
 
           <div className="overflow-x-auto">
