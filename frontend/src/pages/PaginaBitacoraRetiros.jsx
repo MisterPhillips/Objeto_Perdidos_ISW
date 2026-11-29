@@ -39,7 +39,7 @@ function PaginaBitacoraRetiros() {
   const [funcionarios, setFuncionarios] = useState([])
   const [retiroSeleccionado, setRetiroSeleccionado] = useState(null)
   const [busqueda, setBusqueda] = useState('')
-  const [diasDesde, setDiasDesde] = useState('30')
+  const [diasDesde, setDiasDesde] = useState('7')
   const [funcionarioId, setFuncionarioId] = useState('')
   const [pagina, setPagina] = useState(1)
   const [total, setTotal] = useState(0)
