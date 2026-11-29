@@ -12,3 +12,5 @@ export const listarRetiros = (filtros) => {
 }
 
 export const listarFuncionariosConRetiros = () => apiRequest('/retiros/funcionarios')
+
+export const reenviarComprobanteRetiro = (id) => apiRequest(`/retiros/${id}/reenviar-correo`, { method: 'POST' })
