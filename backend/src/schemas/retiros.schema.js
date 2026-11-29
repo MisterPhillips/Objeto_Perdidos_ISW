@@ -12,7 +12,7 @@ const rutRetirante = z.string({
   .trim()
   .max(20, { error: 'El RUT no puede superar los 20 caracteres.' })
   .refine(rutChilenoValido, {
-    error: 'Ingresa un RUT válido, por ejemplo 12.345.678-5.',
+    error: 'El RUT ingresado no es válido.',
   })
   .transform(normalizarRutChileno);
 

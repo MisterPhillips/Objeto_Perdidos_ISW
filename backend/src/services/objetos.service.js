@@ -177,13 +177,21 @@ export const obtenerCatalogo = async (filtros) => {
     puntoRetiroId,
     busqueda,
     limite,
+    pagina,
     diasDesde,
   } = filtros;
   const termino = typeof busqueda === 'string' ? busqueda.trim() : '';
   const limiteSolicitado = Number(limite);
-  const take = Number.isInteger(limiteSolicitado) && limiteSolicitado > 0
-    ? Math.min(limiteSolicitado, 100)
-    : undefined;
+  const take = Number.isSafeInteger(limiteSolicitado) && limiteSolicitado > 0
+    ? Math.min(limiteSolicitado, 100) : 12;
+  const paginaSolicitada = Number(pagina);
+  const paginaMaximaSegura = Math.floor(Number.MAX_SAFE_INTEGER / take);
+  const paginaActual = Number.isSafeInteger(paginaSolicitada)
+    && paginaSolicitada > 0
+    && paginaSolicitada <= paginaMaximaSegura
+    ? paginaSolicitada
+    : 1;
+  const skip = (paginaActual - 1) * take;
   const diasSolicitados = Number(diasDesde);
   const fechaDesde = Number.isInteger(diasSolicitados) && diasSolicitados > 0
     ? new Date(Date.now() - diasSolicitados * 24 * 60 * 60 * 1000)
@@ -233,10 +241,12 @@ export const obtenerCatalogo = async (filtros) => {
         categoria: true,
         puntoRetiro: true,
       },
-      orderBy: {
-        createdAt: 'desc', //los objetos se ordenan por fecha de creación, de más reciente a más antiguo
-      },
-      ...(take ? { take } : {}),
+      orderBy: [
+        { createdAt: 'desc' },
+        { id: 'desc' },
+      ],
+      skip,
+      take,
     }),
     prisma.objeto.count({ where }),
   ]);

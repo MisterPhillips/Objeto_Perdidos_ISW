@@ -15,8 +15,7 @@ export const buscarRetirante = async (req, res) => {
     const resultado = buscarRetiranteSchema.safeParse(req.query);
     if (!resultado.success) {
       return res.status(400).json({
-        error: 'Error de validación en los datos enviados',
-        detalles: resultado.error.issues,
+        error: resultado.error.issues[0]?.message || 'El RUT ingresado no es válido.',
       });
     }
 

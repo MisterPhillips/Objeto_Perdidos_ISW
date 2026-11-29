@@ -85,7 +85,7 @@ function PaginaAuditoria() {
       </div>
 
       <p className="mb-0 mt-4 text-sm text-[#687f8d]">
-        Historial de acciones administrativas sobre usuarios y categorías. No se almacenan contraseñas.
+        Historial de acciones administrativas sobre usuarios y categorías.
       </p>
 
       {error && (
