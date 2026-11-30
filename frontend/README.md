@@ -32,6 +32,8 @@ Crea un archivo `.env` a partir de `.env.example` y configura la URL de la API:
 VITE_API_URL=http://localhost:3000/api
 ```
 
+En producción, establece `VITE_API_URL` antes de ejecutar `npm run build`. Vite incorpora esta URL en los archivos compilados; si la URL cambia, es necesario volver a generar `dist/`.
+
 Inicia el servidor de desarrollo:
 
 ```bash
@@ -43,11 +45,14 @@ Abre la dirección local que muestra Vite en la terminal (por defecto, `http://l
 ## Funcionalidades y navegación
 
 - **Acceso:** registro e inicio de sesión.
-- **Usuarios autenticados:** página de inicio, listado de objetos y mapa interactivo con puntos de retiro.
-- **Funcionarios:** gestión de objetos y registro e historial de retiros.
+- **Usuarios autenticados:** página de inicio, catálogo paginado de objetos, búsqueda y filtros, y mapa interactivo con puntos de retiro.
+- **Privacidad del catálogo:** a los estudiantes se les ocultan la descripción y la imagen de los objetos privados; sí pueden consultar su categoría y punto de retiro.
+- **Funcionarios:** gestión de objetos y documentos personales; verificación de la persona que retira mediante RUT; registro e historial de entregas.
 - **Administradores:** gestión de usuarios, categorías y puntos de retiro.
 
 Las rutas protegidas redirigen al inicio de sesión cuando no existe una sesión activa y restringen las vistas administrativas o de funcionarios según el rol.
+
+El catálogo muestra 12 objetos por página y vuelve a solicitar los resultados al cambiar de página o filtros. Al registrar un documento, la interfaz informa si se pudo enviar el aviso al correo asociado al RUT; el registro del documento no depende de que el correo se envíe correctamente.
 
 ## Comandos
 
