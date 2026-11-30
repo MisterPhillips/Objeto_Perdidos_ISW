@@ -1,6 +1,6 @@
 // routes/objetos.routes.js
 import { Router } from "express";
-import { actualizarDocumento, actualizarObjeto, crearObjeto, crearDocumento, eliminarObjeto, entregarObjeto, listarObjetos, obtenerImagenObjeto } from "../controllers/objetos.controller.js";
+import { actualizarDocumento, actualizarObjeto, crearObjeto, crearDocumento, eliminarObjeto, listarObjetos, obtenerImagenObjeto } from "../controllers/objetos.controller.js";
 import { verifyToken } from "../middlewares/auth.middlewares.js";
 import { soloFuncionario } from "../middlewares/roles.middlewares.js";
 import { cargarImagenObjeto } from "../middlewares/imagenes.middleware.js";
@@ -14,5 +14,4 @@ router.get("/objeto", verifyToken, listarObjetos);
 router.get("/objeto/:id/imagen", verifyToken, obtenerImagenObjeto);
 router.patch("/objeto/:id", verifyToken, soloFuncionario, cargarImagenObjeto, actualizarObjeto);
 router.delete("/objeto/:id", verifyToken, soloFuncionario, eliminarObjeto);
-router.post("/objeto/:id/entrega", verifyToken, soloFuncionario, entregarObjeto);
 export default router;

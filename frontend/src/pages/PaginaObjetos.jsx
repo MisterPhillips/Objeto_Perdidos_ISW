@@ -183,6 +183,7 @@ function PaginaObjetos() {
     if (imagenPreviewRef.current) URL.revokeObjectURL(imagenPreviewRef.current)
   }, [])
 
+  //Bloque la barra de desplazamiento de la pagina cuando se abre un formulario
   useEffect(() => {
     if (!modalAbierto && !documentoModalAbierto) return undefined
 
@@ -500,7 +501,7 @@ function PaginaObjetos() {
 
             <button
               className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#0b4263] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#155779] disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={puntosRetiro.length === 0}
+              disabled={!puedeRegistrar}
               onClick={() => abrirFormularioDocumento()}
               type="button"
             >

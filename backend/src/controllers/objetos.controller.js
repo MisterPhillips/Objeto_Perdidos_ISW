@@ -3,7 +3,6 @@ import {
   actualizarObjeto as actualizarObjetoService,
   actualizarImagenObjeto as actualizarImagenObjetoService,
   eliminarObjeto as eliminarObjetoService,
-  entregarObjeto as entregarObjetoService,
   actualizarDocumento as actualizarDocumentoService,
   registrarObjeto,
   registrarDocumento,
@@ -15,8 +14,6 @@ import {
   actualizarDocumentoSchema,
   crearObjetoSchema,
   eliminarObjetoParamsSchema,
-  entregarObjetoParamsSchema,
-  entregarObjetoSchema,
   usuarioObjetoIdSchema,
   crearDocumentoSchema,
 } from '../schemas/objetos.schema.js';
@@ -200,16 +197,3 @@ export const eliminarObjeto = async (req, res) => {
   }
 };
 
-export const entregarObjeto = async (req, res) => {
-  try {
-    const parametros = validar(entregarObjetoParamsSchema, req.params, res);
-    if (!parametros) return;
-    const datosRetiro = validar(entregarObjetoSchema, req.body || {}, res);
-    if (!datosRetiro) return;
-
-    const objeto = await entregarObjetoService(parametros.id, datosRetiro, req.user.id);
-    return res.status(200).json({ message: 'Objeto entregado exitosamente.', objeto });
-  } catch (error) {
-    return res.status(error.statusCode || 500).json({ error: error.message || 'Error interno del servidor.' });
-  }
-};

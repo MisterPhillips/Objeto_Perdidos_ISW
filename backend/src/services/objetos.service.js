@@ -382,32 +382,3 @@ export const eliminarObjeto = async (objetoId) => {
   return eliminado;
 };
 
-export const entregarObjeto = async (objetoId, datosRetiro, funcionarioId) => prisma.$transaction(async (tx) => {
-  const objeto = await tx.objeto.findUnique({ where: { id: objetoId }, select: { id: true, estado: true } });
-  if (!objeto) {
-    const error = new Error('El objeto indicado no existe.');
-    error.statusCode = 404;
-    throw error;
-  }
-  if (objeto.estado !== 'DISPONIBLE') {
-    const error = new Error('Solo se pueden entregar objetos disponibles.');
-    error.statusCode = 409;
-    throw error;
-  }
-
-  const actualizacion = await tx.objeto.updateMany({
-    where: { id: objetoId, estado: 'DISPONIBLE' },
-    data: { estado: 'ENTREGADO' },
-  });
-  if (actualizacion.count !== 1) {
-    const error = new Error('El objeto ya no está disponible para entrega.');
-    error.statusCode = 409;
-    throw error;
-  }
-
-  await tx.retiro.create({ data: { ...datosRetiro, objetoId, funcionarioId } });
-  return tx.objeto.findUnique({
-    where: { id: objetoId },
-    include: { categoria: true, puntoRetiro: true },
-  });
-});
