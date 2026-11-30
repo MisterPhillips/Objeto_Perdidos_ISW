@@ -91,11 +91,18 @@ export const reenviarComprobanteRetiro = async (req, res) => {
     if (!Number.isSafeInteger(id) || id <= 0) {
       return res.status(400).json({ error: 'El identificador de la entrega no es válido.' });
     }
-    const correo = await notificarEntregaRegistrada(await obtenerRetiroPorIdService(id));
-    if (!correo.enviado) return res.status(503).json({ error: 'No se pudo reenviar el comprobante de entrega.', correo });
+
+    const retiro = await obtenerRetiroPorIdService(id);
+    const correo = await notificarEntregaRegistrada(retiro);
+
+    if (!correo.enviado) {
+      return res.status(503).json({ error: 'No se pudo reenviar el comprobante de entrega.', correo });
+    }
+
     return res.status(200).json({ message: 'Comprobante de entrega reenviado exitosamente.', correo });
   } catch (error) {
     console.error('No se pudo reenviar el comprobante de entrega.', error.message);
-    return responderError(res, error.statusCode ? error : { statusCode: 502, message: 'No se pudo reenviar el comprobante de entrega.' });
+    if (error.statusCode) return responderError(res, error);
+    return res.status(502).json({ error: 'No se pudo reenviar el comprobante de entrega.' });
   }
 };

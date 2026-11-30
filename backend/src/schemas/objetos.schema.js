@@ -100,15 +100,4 @@ export const actualizarObjetoSchema = z.strictObject({
 
 export const eliminarObjetoParamsSchema = actualizarObjetoParamsSchema;
 
-export const entregarObjetoParamsSchema = actualizarObjetoParamsSchema;
-
-export const entregarObjetoSchema = z.object({
-  nombreRetirante: textoObligatorio('nombreRetirante', 100),
-  rutRetirante: textoObligatorio('rutRetirante', 20),
-  correoRetirante: textoObligatorio('correoRetirante', 150)
-    .refine((correo) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo), {
-      error: 'El correo del retirante no es válido.',
-    }),
-});
-
 export const usuarioObjetoIdSchema = identificador('No se pudo identificar al funcionario autenticado.');

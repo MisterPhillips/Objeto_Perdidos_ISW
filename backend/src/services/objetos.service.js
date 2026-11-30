@@ -202,19 +202,19 @@ export const obtenerCatalogo = async (filtros) => {
       in: ['DISPONIBLE'],
     },
     puntoRetiro: {
-      habilitado: true, //solo se muestran los objetos de puntos de retiro habilitados
+      habilitado: true,
     },
     categoria: {
-      activa: true,//solo se muestran los objetos de categorías activas
+      activa: true,
     },
   };
 
   if (facultad) {
-    where.puntoRetiro.facultad = facultad; //si se indica la facultad en los filtros, se agregará a la condición where para filtrar los objetos por la facultad del punto de retiro
+    where.puntoRetiro.facultad = facultad; 
   }
 
   if (categoriaId) {
-    where.categoriaId = Number(categoriaId);//si se indica la categoría en los filtros, se agregará a la condición where para filtrar los objetos por la categoría
+    where.categoriaId = Number(categoriaId);
   }
 
   if (puntoRetiroId) {
@@ -382,32 +382,3 @@ export const eliminarObjeto = async (objetoId) => {
   return eliminado;
 };
 
-export const entregarObjeto = async (objetoId, datosRetiro, funcionarioId) => prisma.$transaction(async (tx) => {
-  const objeto = await tx.objeto.findUnique({ where: { id: objetoId }, select: { id: true, estado: true } });
-  if (!objeto) {
-    const error = new Error('El objeto indicado no existe.');
-    error.statusCode = 404;
-    throw error;
-  }
-  if (objeto.estado !== 'DISPONIBLE') {
-    const error = new Error('Solo se pueden entregar objetos disponibles.');
-    error.statusCode = 409;
-    throw error;
-  }
-
-  const actualizacion = await tx.objeto.updateMany({
-    where: { id: objetoId, estado: 'DISPONIBLE' },
-    data: { estado: 'ENTREGADO' },
-  });
-  if (actualizacion.count !== 1) {
-    const error = new Error('El objeto ya no está disponible para entrega.');
-    error.statusCode = 409;
-    throw error;
-  }
-
-  await tx.retiro.create({ data: { ...datosRetiro, objetoId, funcionarioId } });
-  return tx.objeto.findUnique({
-    where: { id: objetoId },
-    include: { categoria: true, puntoRetiro: true },
-  });
-});

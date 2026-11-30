@@ -183,6 +183,7 @@ function PaginaObjetos() {
     if (imagenPreviewRef.current) URL.revokeObjectURL(imagenPreviewRef.current)
   }, [])
 
+  //Bloquea la barra de desplazamiento de la pagina cuando se abre un formulario
   useEffect(() => {
     if (!modalAbierto && !documentoModalAbierto) return undefined
 
@@ -500,7 +501,7 @@ function PaginaObjetos() {
 
             <button
               className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#0b4263] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#155779] disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={puntosRetiro.length === 0}
+              disabled={!puedeRegistrar}
               onClick={() => abrirFormularioDocumento()}
               type="button"
             >
@@ -639,12 +640,13 @@ function PaginaObjetos() {
                 </div>
               </div>
 
-            {esFuncionario && (objeto.nombrePropietario || objeto.rutPropietario) && (
-              <p className="mb-0 mt-2 text-xs text-[#536d7c]">
-                Propietario: {objeto.nombrePropietario}
-                {objeto.rutPropietario && ` · RUT: ${formatearRut(objeto.rutPropietario)}`}
-              </p>
-            )}
+              {/* Valida que solo el funcionario vea el rut y el nombre del propietario */}
+              {esFuncionario && (objeto.nombrePropietario || objeto.rutPropietario) && (
+                <p className="mb-0 mt-2 text-xs text-[#536d7c]">
+                  Propietario: {objeto.nombrePropietario}
+                  {objeto.rutPropietario && ` · RUT: ${formatearRut(objeto.rutPropietario)}`}
+                </p>
+              )}
 
               <p className={`mb-0 mt-3 inline-flex rounded px-2 py-1 text-[11px] font-semibold ${objeto.estado === 'ENTREGADO' ? 'bg-[#edf0f2] text-[#687783]' : 'bg-[#e8f5ed] text-[#24744e]'}`}>
                 {objeto.estado === 'ENTREGADO' ? 'Entregado' : 'Disponible'}
