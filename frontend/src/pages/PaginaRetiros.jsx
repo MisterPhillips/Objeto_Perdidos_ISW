@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Filter, Search, UserCheck } from 'lucide-react'
+import { useLocation } from 'react-router-dom'
 import { apiRequest, apiRequestBlob } from '../config/apiClient.js'
 import { formatearRut } from '../utils/rut.js'
 
@@ -38,6 +39,11 @@ function ImagenObjeto({ objeto, clase = '' }) {
 }
 
 function PaginaRetiros() {
+  const location = useLocation()
+  const objetoInicial = location.state?.objeto?.estado === 'DISPONIBLE'
+    ? location.state.objeto
+    : null
+
   const [busqueda, setBusqueda] = useState('')
   const [categorias, setCategorias] = useState([])
   const [puntosRetiro, setPuntosRetiro] = useState([])
@@ -47,7 +53,7 @@ function PaginaRetiros() {
   const [limiteResultados, setLimiteResultados] = useState(12)
   const [objetos, setObjetos] = useState([])
   const [totalObjetos, setTotalObjetos] = useState(0)
-  const [objetoSeleccionado, setObjetoSeleccionado] = useState(null)
+  const [objetoSeleccionado, setObjetoSeleccionado] = useState(objetoInicial)
   const [rutRetirante, setRutRetirante] = useState('')
   const [retirante, setRetirante] = useState(null)
   const [identidadVerificada, setIdentidadVerificada] = useState(false)
@@ -152,7 +158,7 @@ function PaginaRetiros() {
     setError('')
     setAviso('')
     try {
-      await apiRequest('/retiros', {
+      const respuesta = await apiRequest('/retiros', {
         method: 'POST',
         body: JSON.stringify({
           objetoId: objetoSeleccionado.id,
@@ -170,7 +176,11 @@ function PaginaRetiros() {
       setRutRetirante('')
       setRetirante(null)
       setIdentidadVerificada(false)
-      setAviso('Entrega registrada correctamente. El objeto quedó marcado como entregado.')
+      setAviso(
+        respuesta.correo?.enviado
+          ? 'Entrega registrada correctamente y comprobante enviado por correo.'
+          : 'Entrega registrada correctamente, pero no se pudo enviar el correo de confirmación.',
+      )
     } catch (requestError) {
       setError(requestError.message || 'No se pudo registrar la entrega.')
     } finally {
@@ -228,8 +238,7 @@ function PaginaRetiros() {
             {buscandoObjetos && <p className="mt-5 text-sm text-[#687f8d]" role="status">Buscando objetos disponibles...</p>}
             {!buscandoObjetos && busqueda.trim().length >= 2 && objetos.length === 0 && <p className="mt-5 rounded border border-[#eadcb8] bg-[#fffaf0] px-3 py-2.5 text-sm text-[#805d23]" role="status">No encontramos objetos disponibles.</p>}
             <div className="mt-4 grid gap-2">
-              {objetos
-                .filter((objeto) => !objetoSeleccionado || objeto.id === objetoSeleccionado.id)
+              {(objetoSeleccionado ? [objetoSeleccionado] : objetos)
                 .map((objeto) => (
                 <button className={`rounded-md border p-3 text-left transition ${objetoSeleccionado?.id === objeto.id ? 'border-[#1781a8] bg-[#eaf6fb]' : 'border-[#dbe4e8] hover:border-[#8fc8da] hover:bg-[#f8fcfd]'}`} key={objeto.id} onClick={() => { setObjetoSeleccionado(objeto); setRetirante(null); setIdentidadVerificada(false); setError('') }} type="button">
                   <span className="flex items-start gap-3">

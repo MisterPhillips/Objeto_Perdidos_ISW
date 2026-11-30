@@ -467,6 +467,8 @@ function PaginaObjetos() {
       if (objetos.length === 1 && paginaActual > 1) {
         setPaginaActual((actual) => actual - 1)
       }
+      setCargando(true)
+      setIntentos((actuales) => actuales + 1)
       setAviso('Objeto eliminado.')
     } catch (requestError) {
       setErrorAccion(requestError.message || 'No se pudo eliminar el objeto.')
@@ -657,7 +659,7 @@ function PaginaObjetos() {
                   <button aria-label={`Editar ${objeto.descripcion}`} className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#cbd8df] px-3 text-xs font-semibold text-[#31566a] hover:bg-[#f3f7f9] disabled:cursor-not-allowed disabled:opacity-50" disabled={guardando || guardandoDocumento} onClick={() => abrirEdicion(objeto)} type="button">
                     <Pencil aria-hidden="true" size={14} /> Editar
                   </button>
-                  <button className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#b7d9c4] px-3 text-xs font-semibold text-[#24744e] hover:bg-[#f1faf4] disabled:cursor-not-allowed disabled:opacity-50" disabled={guardando} onClick={() => navigate('/funcionario/retiros')} type="button">
+                  <button className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#b7d9c4] px-3 text-xs font-semibold text-[#24744e] hover:bg-[#f1faf4] disabled:cursor-not-allowed disabled:opacity-50" disabled={guardando || objeto.estado === 'ENTREGADO'} onClick={() => navigate('/funcionario/retiros', { state: { objeto } })} type="button">
                     <PackageCheck aria-hidden="true" size={14} /> Entregar
                   </button>
                   <button aria-label={`Eliminar ${objeto.descripcion}`} className="inline-flex min-h-9 items-center gap-1.5 rounded border border-[#e6c5c2] px-3 text-xs font-semibold text-[#963d38] hover:bg-[#fff5f4] disabled:cursor-not-allowed disabled:opacity-50" disabled={guardando} onClick={() => eliminarObjeto(objeto)} type="button">

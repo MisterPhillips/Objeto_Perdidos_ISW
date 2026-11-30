@@ -131,7 +131,7 @@ function FormularioRegistro() {
               id="correo"
               maxLength={150}
               onChange={(event) => setCorreo(event.target.value)}
-              placeholder="nombre@alumnos.ubiobio.cl"
+              placeholder="Ingresa tu correo"
               pattern="[^@\s]+@alumnos\.ubiobio\.cl"
               required
               title="Usa un correo terminado en @alumnos.ubiobio.cl."

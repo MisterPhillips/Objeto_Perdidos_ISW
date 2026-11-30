@@ -12,6 +12,7 @@ const incluirRetiro = {
       id: true,
       descripcion: true,
       imagen: true,
+      createdAt: true,
       categoria: { select: { nombre: true } },
       puntoRetiro: { select: { nombre: true, facultad: true } },
     },
@@ -101,7 +102,7 @@ export const listarRetiros = async ({
         { correoRetirante: { contains: termino, mode: 'insensitive' } },
         { objeto: { descripcion: { contains: termino, mode: 'insensitive' } } },
         { funcionario: { nombre: { contains: termino, mode: 'insensitive' } } },
-        ...(Number.isInteger(numeroBusqueda) && numeroBusqueda > 0
+        ...(Number.isSafeInteger(numeroBusqueda) && numeroBusqueda > 0
           ? [{ objetoId: numeroBusqueda }]
           : []),
       ],
@@ -134,3 +135,9 @@ export const listarFuncionariosConRetiros = async () => prisma.usuario.findMany(
   select: { id: true, nombre: true },
   orderBy: { nombre: 'asc' },
 });
+
+export const obtenerRetiroPorId = async (id) => {
+  const retiro = await prisma.retiro.findUnique({ where: { id }, include: incluirRetiro });
+  if (!retiro) throw errorConEstado('La entrega indicada no existe.', 404);
+  return retiro;
+};

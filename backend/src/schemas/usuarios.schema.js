@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { esCorreoAlumno } from '../utils/correo.js';
+import { esCorreoDeRol, esCorreoValido, mensajeCorreoDeRol } from '../utils/correo.js';
 import { normalizarRutChileno, rutChilenoValido } from '../utils/rut.js';
 
 const usuarioId = z.coerce
@@ -30,8 +30,8 @@ const correoUsuario = z.string({
 	.trim()
 	.min(1, { error: 'Indica un correo válido de hasta 150 caracteres.' })
 	.max(150, { error: 'Indica un correo válido de hasta 150 caracteres.' })
-	.refine(esCorreoAlumno, {
-		error: 'Usa un correo terminado en @alumnos.ubiobio.cl.',
+	.refine(esCorreoValido, {
+		error: 'Indica un correo válido de hasta 150 caracteres.',
 	});
 
 const contrasenaUsuario = z.string({
@@ -49,6 +49,14 @@ export const crearUsuarioSchema = z.object({
 	correo: correoUsuario,
 	contrasena: contrasenaUsuario,
 	rol: rolUsuario,
+}).superRefine(({ correo, rol }, contexto) => {
+	if (!esCorreoDeRol(correo, rol)) {
+		contexto.addIssue({
+			code: 'custom',
+			path: ['correo'],
+			message: mensajeCorreoDeRol(rol),
+		});
+	}
 });
 
 export const actualizarUsuarioParamsSchema = z.object({ id: usuarioId });

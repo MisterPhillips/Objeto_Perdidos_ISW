@@ -5,14 +5,14 @@ const usuariosSeed = [
   {
     nombre: 'Administrador de prueba',
     rut: '11111111-1',
-    correo: 'admin.prueba@alumnos.ubiobio.cl',
+    correo: 'admin.prueba@ubiobio.cl',
     contrasena: 'admin123',
     rol: 'ADMIN',
   },
   {
     nombre: 'Funcionario de prueba',
     rut: '22222222-2',
-    correo: 'funcionario.prueba@alumnos.ubiobio.cl',
+    correo: 'funcionario.prueba@ubiobio.cl',
     contrasena: 'funcionario123',
     rol: 'FUNCIONARIO',
   },
