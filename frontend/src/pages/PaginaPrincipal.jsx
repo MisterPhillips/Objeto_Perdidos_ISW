@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
+  AlertTriangle,
   Building2,
   ClipboardList,
   ClipboardCheck,
@@ -14,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { EVENTO_ALERTAS_ACTUALIZADAS, listarAlertasVencimiento } from '../services/alertasService.js'
 import { clearSession, getSessionUser } from '../services/sessionService.js'
 
 const secciones = [
@@ -22,6 +24,7 @@ const secciones = [
   { label: 'Mapa interactivo', path: '/app/mapa', icon: MapPin },
   { label: 'Registrar entregas', path: '/funcionario/retiros', icon: ClipboardList, funcionario: true },
   { label: 'Bitácora de entregas', path: '/funcionario/bitacora-retiros', icon: ClipboardCheck, funcionario: true },
+  { label: 'Alertas de vencimiento', path: '/funcionario/alertas', icon: AlertTriangle, funcionario: true, mostrarAlertas: true },
 ]
 
 const seccionesAdministracion = [
@@ -33,22 +36,46 @@ const seccionesAdministracion = [
 
 function PaginaPrincipal({ children }) {
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [totalAlertas, setTotalAlertas] = useState(0)
   const location = useLocation()
   const navigate = useNavigate()
   const usuario = getSessionUser()
-  const seccionesVisibles = secciones.filter(({ funcionario }) => !funcionario || usuario?.rol === 'FUNCIONARIO')
+  const esFuncionario = usuario?.rol === 'FUNCIONARIO'
+  const seccionesVisibles = secciones.filter(({ funcionario }) => !funcionario || esFuncionario)
   const enlacesVisibles = usuario?.rol === 'ADMIN'
     ? [...seccionesVisibles, ...seccionesAdministracion]
     : seccionesVisibles
   const seccionActiva = enlacesVisibles.find(({ path }) => path === location.pathname)
     || secciones[0]
 
+  useEffect(() => {
+    if (!esFuncionario) return undefined
+
+    let vigente = true
+    function cargarTotalAlertas() {
+      listarAlertasVencimiento()
+        .then((respuesta) => {
+          if (vigente) setTotalAlertas(respuesta.resumen?.totalAlertas || 0)
+        })
+        .catch(() => {
+          if (vigente) setTotalAlertas(0)
+        })
+    }
+
+    cargarTotalAlertas()
+    window.addEventListener(EVENTO_ALERTAS_ACTUALIZADAS, cargarTotalAlertas)
+    return () => {
+      vigente = false
+      window.removeEventListener(EVENTO_ALERTAS_ACTUALIZADAS, cargarTotalAlertas)
+    }
+  }, [esFuncionario, location.pathname])
+
   function cerrarSesion() {
     clearSession()
     navigate('/login', { replace: true })
   }
 
-  function enlaceSeccion({ label, path, icon: Icon }) {
+  function enlaceSeccion({ label, path, icon: Icon, mostrarAlertas }) {
     const activa = location.pathname === path
     return (
       <a
@@ -67,7 +94,12 @@ function PaginaPrincipal({ children }) {
         }}
       >
         <Icon aria-hidden="true" className={activa ? 'text-[#6bd0e6]' : 'text-[#9bb4c4]'} size={17} />
-        <span>{label}</span>
+        <span className="flex-1">{label}</span>
+        {mostrarAlertas && totalAlertas > 0 && (
+          <span aria-label={`${totalAlertas} alertas activas`} className="rounded-full bg-[#e6615a] px-2 py-0.5 text-[11px] font-semibold leading-4 text-white">
+            {totalAlertas}
+          </span>
+        )}
       </a>
     )
   }

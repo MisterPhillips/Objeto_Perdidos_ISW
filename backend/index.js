@@ -6,7 +6,6 @@ import express from "express";
 import morgan from "morgan";
 import prisma from "./src/config/prisma.js";
 
-// 1. Tus rutas originales
 import authRoutes from './src/routes/auth.routes.js';
 import objetosRoutes from './src/routes/objetos.routes.js';
 import categoriasRoutes from './src/routes/categorias.routes.js';
@@ -14,6 +13,7 @@ import puntosRetiroRoutes from './src/routes/puntoretiro.routes.js';
 import usuariosRoutes from './src/routes/usuarios.routes.js';
 import retirosRoutes from './src/routes/retiros.routes.js';
 import auditoriaRoutes from './src/routes/auditoria.routes.js';
+import alertasRoutes from './src/routes/alertas.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -36,7 +36,6 @@ function setupAPI() {
     }
   });
 
-  // 2. Aqu   estaban los errores. Usamos tus rutas, NO "router"
   app.use('/api', authRoutes);
   app.use('/api', objetosRoutes);
   app.use('/api', categoriasRoutes);
@@ -44,6 +43,7 @@ function setupAPI() {
   app.use('/api', usuariosRoutes);
   app.use('/api', retirosRoutes);
   app.use('/api', auditoriaRoutes);
+  app.use('/api', alertasRoutes);
 
   app.listen(PORT, () => {
     console.log(`API corriendo en puerto ${PORT}`);
@@ -56,8 +56,7 @@ function setupWeb() {
   web.disable("x-powered-by");
   web.use(express.json());
   web.use(morgan("dev"));
-  
-  // Montamos las mismas rutas para el frontend
+
   web.use('/api', authRoutes);
   web.use('/api', objetosRoutes);
   web.use('/api', categoriasRoutes);
@@ -65,6 +64,7 @@ function setupWeb() {
   web.use('/api', usuariosRoutes);
   web.use('/api', retirosRoutes);
   web.use('/api', auditoriaRoutes);
+  web.use('/api', alertasRoutes);
 
   web.use(express.static(frontendPath));
   web.get(/.*/, (req, res) => {
