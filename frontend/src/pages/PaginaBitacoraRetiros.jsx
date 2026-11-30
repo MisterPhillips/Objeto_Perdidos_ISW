@@ -47,7 +47,8 @@ function PaginaBitacoraRetiros() {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [reenviando, setReenviando] = useState(false)
-  const [estadoCorreo, setEstadoCorreo] = useState(null)
+  const [avisoCorreo, setAvisoCorreo] = useState('')
+  const [errorCorreo, setErrorCorreo] = useState('')
 
   useEffect(() => {
     listarFuncionariosConRetiros()
@@ -96,15 +97,22 @@ function PaginaBitacoraRetiros() {
     setPagina(1)
   }
 
+  function seleccionarRetiro(retiro) {
+    setRetiroSeleccionado(retiro)
+    setAvisoCorreo('')
+    setErrorCorreo('')
+  }
+
   async function reenviarCorreo() {
     if (!retiroSeleccionado) return
     setReenviando(true)
-    setEstadoCorreo(null)
+    setAvisoCorreo('')
+    setErrorCorreo('')
     try {
       await reenviarComprobanteRetiro(retiroSeleccionado.id)
-      setEstadoCorreo({ ok: true, texto: `Comprobante reenviado a ${retiroSeleccionado.correoRetirante}.` })
+      setAvisoCorreo(`Comprobante reenviado a ${retiroSeleccionado.correoRetirante}.`)
     } catch (requestError) {
-      setEstadoCorreo({ ok: false, texto: requestError.message || 'No se pudo reenviar el comprobante de entrega.' })
+      setErrorCorreo(requestError.message || 'No se pudo reenviar el comprobante de entrega.')
     } finally {
       setReenviando(false)
     }
@@ -152,7 +160,7 @@ function PaginaBitacoraRetiros() {
                 {cargando && <tr><td className="px-4 py-8 text-center text-[#81929f]" colSpan="5">Cargando bitácora...</td></tr>}
                 {!cargando && retiros.length === 0 && <tr><td className="px-4 py-8 text-center text-[#81929f]" colSpan="5">No hay entregas que coincidan con los filtros.</td></tr>}
                 {!cargando && retiros.map((retiro) => (
-                  <tr className={`cursor-pointer border-t border-[#edf1f3] transition hover:bg-[#f8fcfd] ${retiroSeleccionado?.id === retiro.id ? 'bg-[#eaf6fb]' : ''}`} key={retiro.id} onClick={() => { setRetiroSeleccionado(retiro); setEstadoCorreo(null) }}>
+                  <tr className={`cursor-pointer border-t border-[#edf1f3] transition hover:bg-[#f8fcfd] ${retiroSeleccionado?.id === retiro.id ? 'bg-[#eaf6fb]' : ''}`} key={retiro.id} onClick={() => seleccionarRetiro(retiro)}>
                     <td className="px-4 py-3 text-[#536d7c]">{formatoFecha.format(new Date(retiro.fechaRetiro))}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
@@ -226,13 +234,25 @@ function PaginaBitacoraRetiros() {
                   <dd className="m-0 mt-1 text-[#536d7c]">{retiroSeleccionado.funcionario.nombre}</dd>
                 </div>
               </dl>
-              <button className="mt-4 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-md border border-[#cbd8df] bg-white px-3 text-xs font-semibold text-[#0b4263] transition hover:bg-[#f3f8fa] disabled:cursor-not-allowed disabled:opacity-60" disabled={reenviando} onClick={reenviarCorreo} type="button">
-                <Mail aria-hidden="true" size={14} /> {reenviando ? 'Reenviando correo...' : 'Reenviar comprobante por correo'}
+              <button
+                className="mt-4 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-md border border-[#cbd8df] bg-white px-3 text-xs font-semibold text-[#0b4263] transition hover:bg-[#f3f8fa] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={reenviando}
+                onClick={reenviarCorreo}
+                type="button"
+              >
+                <Mail aria-hidden="true" size={14} />
+                {reenviando ? 'Reenviando correo...' : 'Reenviar comprobante por correo'}
               </button>
-              {estadoCorreo && (
-                <p className={`mb-0 mt-2 flex items-start gap-1.5 rounded border px-2.5 py-2 text-xs ${estadoCorreo.ok ? 'border-[#c7e4d3] bg-[#f1faf4] text-[#24744e]' : 'border-[#eccaca] bg-[#fff5f4] text-[#963d38]'}`} role={estadoCorreo.ok ? 'status' : 'alert'}>
-                  {estadoCorreo.ok ? <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0" size={14} /> : <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0" size={14} />}
-                  {estadoCorreo.texto}
+              {avisoCorreo && (
+                <p className="mb-0 mt-2 flex items-start gap-1.5 rounded border border-[#c7e4d3] bg-[#f1faf4] px-2.5 py-2 text-xs text-[#24744e]" role="status">
+                  <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0" size={14} />
+                  {avisoCorreo}
+                </p>
+              )}
+              {errorCorreo && (
+                <p className="mb-0 mt-2 flex items-start gap-1.5 rounded border border-[#eccaca] bg-[#fff5f4] px-2.5 py-2 text-xs text-[#963d38]" role="alert">
+                  <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0" size={14} />
+                  {errorCorreo}
                 </p>
               )}
               <p className="mt-4 flex items-center gap-2 border-t border-[#edf1f3] pt-3 text-xs text-[#24744e]"><CalendarDays size={14} /> Registro histórico permanente</p>
