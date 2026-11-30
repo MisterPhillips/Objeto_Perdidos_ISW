@@ -5,10 +5,14 @@ Aplicación web para registrar, buscar y gestionar objetos perdidos en un campus
 ## Funcionalidades
 
 - Registro e inicio de sesión con roles de estudiante, funcionario y administrador.
-- Consulta de objetos disponibles y sus puntos de retiro.
+- El RUT es obligatorio y único para las cuentas de usuario.
+- Catálogo de objetos disponibles con búsqueda, filtros y paginación del lado del servidor (12 objetos por página en la interfaz).
+- Los estudiantes pueden ver la categoría y el punto de retiro de los objetos privados, pero no su descripción ni imagen. Funcionarios y administradores sí pueden ver esos datos.
 - Mapa interactivo para explorar ubicaciones.
-- Gestión de objetos, imágenes y documentos por funcionarios.
-- Registro e historial de retiros.
+- Gestión de objetos, imágenes y documentos personales por funcionarios.
+- Al registrar un documento personal, el sistema busca una cuenta asociada al RUT del propietario y puede enviarle un aviso por correo. Si no puede enviar el correo, el documento permanece registrado y la interfaz informa el resultado.
+- Para registrar una entrega, el funcionario verifica el RUT de un usuario universitario activo. El sistema marca el objeto como entregado, registra quién lo retiró y quién gestionó la entrega, y puede enviar un comprobante por correo.
+- Historial de retiros con filtros y paginación.
 - Administración de usuarios, categorías y puntos de retiro.
 - Bitácora administrativa de cambios en usuarios y categorías.
 
@@ -43,7 +47,7 @@ DATABASE_URL="postgresql://usuario:contraseña@localhost:5432/objetos_perdidos?s
 PORT=3000
 ```
 
-Completa las variables `SMTP_*` del archivo si necesitas habilitar el envío de correos.
+Completa las variables `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` si necesitas habilitar el envío de correos. Sin una configuración SMTP válida, las operaciones principales se guardan igualmente, pero no se envían notificaciones.
 
 Genera el cliente de Prisma, aplica las migraciones y, opcionalmente, carga los datos de prueba:
 
@@ -60,6 +64,20 @@ npm run dev
 ```
 
 La API estará disponible en `http://localhost:3000/api`. El endpoint `GET /api/health` permite comprobar la conexión con la base de datos. El backend también intenta servir el frontend compilado desde `frontend/dist` en el puerto indicado por `WEB_PORT` (3001 por defecto); para el desarrollo habitual, utiliza Vite como se indica a continuación.
+
+### Despliegue en producción
+
+Configura `DATABASE_URL` y, si corresponde, las variables SMTP en el entorno del servidor. Desde la carpeta `backend`, genera el cliente Prisma y aplica las migraciones ya creadas:
+
+```powershell
+npm run db:generate
+npx prisma migrate deploy
+npm start
+```
+
+`npm start` también ejecuta `db:generate`. Asegúrate de que la plataforma inicie el backend con `npm start` o ejecute explícitamente la generación del cliente durante el despliegue. Para producción, usa `prisma migrate deploy`; `npm run db:migrate` está destinado al desarrollo.
+
+Antes de compilar el frontend para producción, configura `VITE_API_URL` con la URL pública de la API. Vite incorpora ese valor en la compilación, por lo que cambiarlo después requiere volver a compilar.
 
 ### 2. Configurar el frontend
 
@@ -110,10 +128,10 @@ Para preparar la versión web que sirve el backend, ejecuta `npm run build` en `
 Las rutas de la API usan el prefijo `/api`. Los grupos principales son:
 
 - `/register`, `/login`: registro e inicio de sesión.
-- `/objeto`: consulta y gestión de objetos.
+- `/objeto`: consulta y gestión de objetos. `GET /api/objeto` admite búsqueda, filtros y paginación; la respuesta incluye los objetos de la página y el total de resultados.
 - `/categorias`: consulta y administración de categorías.
 - `/puntos-retiro`: consulta y administración de puntos de retiro.
-- `/retiros`: registro e historial de entregas.
+- `/retiros`: verificación de retirantes, registro de entregas e historial. El flujo de la interfaz usa este grupo para registrar entregas.
 - `/usuarios`: administración de usuarios.
 
 Las operaciones de gestión requieren autenticación y, según el recurso, permisos de funcionario o administrador.
