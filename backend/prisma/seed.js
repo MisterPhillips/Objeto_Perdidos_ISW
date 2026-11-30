@@ -82,6 +82,26 @@ const objetosSeed = [
     categoria: 'Accesorios personales',
     puntoRetiro: 'GANTES',
   },
+  {
+    descripcion: 'Calculadora científica Casio de prueba',
+    categoria: 'Electrónica',
+    puntoRetiro: 'FACE',
+    diasAntiguedad: 345,
+  },
+  {
+    descripcion: 'Credencial universitaria extraviada',
+    categoria: 'Documento personal',
+    puntoRetiro: 'SALAS AB',
+    nombrePropietario: 'Estudiante de prueba',
+    rutPropietario: '33333333-3',
+    diasAntiguedad: 358,
+  },
+  {
+    descripcion: 'Paraguas negro plegable de prueba',
+    categoria: 'Accesorios personales',
+    puntoRetiro: 'GANTES',
+    diasAntiguedad: 380,
+  },
 ];
 
 const obtenerOCrearObjeto = async (datos, registradoPorId) => {
@@ -94,33 +114,28 @@ const obtenerOCrearObjeto = async (datos, registradoPorId) => {
     throw new Error(`No se encontraron relaciones para el objeto "${datos.descripcion}".`);
   }
 
+  const camposObjeto = {
+    categoriaId: categoria.id,
+    puntoRetiroId: puntoRetiro.id,
+    estado: 'DISPONIBLE',
+    nombrePropietario: datos.nombrePropietario || null,
+    rutPropietario: datos.rutPropietario || null,
+    createdAt: datos.diasAntiguedad
+      ? new Date(Date.now() - datos.diasAntiguedad * 24 * 60 * 60 * 1000)
+      : new Date(),
+  };
+
   const objetoExistente = await prisma.objeto.findFirst({
     where: { descripcion: datos.descripcion, registradoPorId },
   });
 
   if (objetoExistente) {
-    await prisma.retiro.deleteMany({
-      where: { objetoId: objetoExistente.id },
-    });
-
-    return prisma.objeto.update({
-      where: { id: objetoExistente.id },
-      data: {
-        categoriaId: categoria.id,
-        puntoRetiroId: puntoRetiro.id,
-        estado: 'DISPONIBLE',
-      },
-    });
+    await prisma.retiro.deleteMany({ where: { objetoId: objetoExistente.id } });
+    return prisma.objeto.update({ where: { id: objetoExistente.id }, data: camposObjeto });
   }
 
   return prisma.objeto.create({
-    data: {
-      descripcion: datos.descripcion,
-      categoriaId: categoria.id,
-      puntoRetiroId: puntoRetiro.id,
-      estado: 'DISPONIBLE',
-      registradoPorId,
-    },
+    data: { descripcion: datos.descripcion, registradoPorId, ...camposObjeto },
   });
 };
 
