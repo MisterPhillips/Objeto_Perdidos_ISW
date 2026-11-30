@@ -202,19 +202,19 @@ export const obtenerCatalogo = async (filtros) => {
       in: ['DISPONIBLE'],
     },
     puntoRetiro: {
-      habilitado: true, //solo se muestran los objetos de puntos de retiro habilitados
+      habilitado: true,
     },
     categoria: {
-      activa: true,//solo se muestran los objetos de categorías activas
+      activa: true,
     },
   };
 
   if (facultad) {
-    where.puntoRetiro.facultad = facultad; //si se indica la facultad en los filtros, se agregará a la condición where para filtrar los objetos por la facultad del punto de retiro
+    where.puntoRetiro.facultad = facultad; 
   }
 
   if (categoriaId) {
-    where.categoriaId = Number(categoriaId);//si se indica la categoría en los filtros, se agregará a la condición where para filtrar los objetos por la categoría
+    where.categoriaId = Number(categoriaId);
   }
 
   if (puntoRetiroId) {
