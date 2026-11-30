@@ -8,6 +8,7 @@ import PaginaPrincipal from './pages/PaginaPrincipal.jsx'
 import PaginaRegistro from './pages/PaginaRegistro.jsx'
 import PaginaRetiros from './pages/PaginaRetiros.jsx'
 import PaginaBitacoraRetiros from './pages/PaginaBitacoraRetiros.jsx'
+import PaginaAlertasVencimiento from './pages/PaginaAlertasVencimiento.jsx'
 import PaginaCategorias from './pages/PaginaCategorias.jsx'
 import PaginaUsuarios from './pages/PaginaUsuarios.jsx'
 import PaginaPuntosRetiro from './pages/PaginaPuntosRetiro.jsx'
@@ -84,6 +85,7 @@ function App() {
         <Route element={<RutaAdministrador><PaginaPrincipal><PaginaAuditoria /></PaginaPrincipal></RutaAdministrador>} path="/admin/auditoria" />
         <Route element={<RutaFuncionario><PaginaPrincipal><PaginaRetiros /></PaginaPrincipal></RutaFuncionario>} path="/funcionario/retiros" />
         <Route element={<RutaFuncionario><PaginaPrincipal><PaginaBitacoraRetiros /></PaginaPrincipal></RutaFuncionario>} path="/funcionario/bitacora-retiros" />
+        <Route element={<RutaFuncionario><PaginaPrincipal><PaginaAlertasVencimiento /></PaginaPrincipal></RutaFuncionario>} path="/funcionario/alertas" />
         <Route element={<RutaAutenticada><PaginaPrincipal><PaginaInicio /></PaginaPrincipal></RutaAutenticada>} path="/inicio" />
         <Route element={<RutaAutenticada><PaginaPrincipal><MapaInteractivo /></PaginaPrincipal></RutaAutenticada>} path="/app/mapa" />
         <Route element={<RutaAutenticada><Navigate replace to="/app/mapa" /></RutaAutenticada>} path="/app/puntos-retiro" />
